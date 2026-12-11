@@ -1,0 +1,2 @@
+model,test_images,accuracy,macro_precision,macro_recall,macro_f1
+Swin Transformer Tiny,1655,0.829607250755287,0.7259557701152743,0.7361374351515854,0.723621882972102

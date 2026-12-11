@@ -1,0 +1,591 @@
+/* ==========================================
+   Swin Transformer Skin Disease Classifier
+   Premium Medical AI Dashboard Styles
+   ========================================== */
+
+:root {
+    --primary: #243B64;
+    --secondary: #3D5184;
+    --accent: #0DD79A;
+    --accent-dark: #0aba84;
+    --bg: #F4F7FB;
+    --card-bg: #FFFFFF;
+    --text-dark: #1a2332;
+    --text-muted: #6c7a8d;
+    --border-color: #e2e8f0;
+    --sidebar-width: 260px;
+    --danger: #e74c3c;
+    --warning: #f39c12;
+    --info: #3498db;
+    --success: #0DD79A;
+    --shadow-sm: 0 1px 3px rgba(36, 59, 100, 0.08);
+    --shadow-md: 0 4px 16px rgba(36, 59, 100, 0.10);
+    --shadow-lg: 0 8px 32px rgba(36, 59, 100, 0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+/* ==========================================
+   SIDEBAR
+   ========================================== */
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--sidebar-width);
+    height: 100vh;
+    background: linear-gradient(180deg, var(--primary) 0%, var(--secondary) 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    transition: transform 0.3s ease;
+    overflow-y: auto;
+}
+
+.sidebar-header {
+    padding: 28px 24px 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.sidebar-logo {
+    width: 56px;
+    height: 56px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    font-size: 26px;
+    color: var(--primary);
+    box-shadow: 0 4px 16px rgba(13, 215, 154, 0.3);
+}
+
+.sidebar-title {
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-bottom: 2px;
+}
+
+.sidebar-nav {
+    list-style: none;
+    padding: 16px 12px;
+    margin: 0;
+    flex: 1;
+}
+
+.sidebar-nav li { margin-bottom: 4px; }
+
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.sidebar-nav a:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+}
+
+.sidebar-nav a.active {
+    background: var(--accent);
+    color: var(--primary);
+    font-weight: 600;
+    box-shadow: 0 2px 12px rgba(13, 215, 154, 0.25);
+}
+
+.sidebar-nav a i { font-size: 1.2rem; }
+
+.sidebar-footer {
+    padding: 16px 24px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    text-align: center;
+}
+
+/* ==========================================
+   MOBILE TOPBAR
+   ========================================== */
+
+.mobile-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    z-index: 999;
+}
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+
+.sidebar-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ==========================================
+   MAIN CONTENT
+   ========================================== */
+
+.main-content {
+    margin-left: var(--sidebar-width);
+    padding: 32px;
+    min-height: 100vh;
+}
+
+/* ==========================================
+   CARDS
+   ========================================== */
+
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 20px;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.card-body { padding: 20px; }
+
+/* Metric Cards */
+.metric-card {
+    text-align: center;
+    padding: 24px 16px;
+    border-radius: var(--radius);
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.25s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.metric-card .metric-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    margin: 0 auto 12px;
+}
+
+.metric-card .metric-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.2;
+}
+
+.metric-card .metric-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 4px;
+}
+
+.icon-primary { background: rgba(36,59,100,0.1); color: var(--primary); }
+.icon-accent { background: rgba(13,215,154,0.12); color: var(--accent-dark); }
+.icon-warning { background: rgba(243,156,18,0.12); color: var(--warning); }
+.icon-info { background: rgba(52,152,219,0.12); color: var(--info); }
+.icon-danger { background: rgba(231,76,60,0.12); color: var(--danger); }
+
+/* ==========================================
+   PAGE HEADER
+   ========================================== */
+
+.page-header {
+    margin-bottom: 28px;
+}
+
+.page-header h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+}
+
+.page-header p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin: 0;
+}
+
+/* ==========================================
+   UPLOAD ZONE
+   ========================================== */
+
+.upload-zone {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 48px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(13, 215, 154, 0.02);
+}
+
+.upload-zone:hover,
+.upload-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(13, 215, 154, 0.06);
+}
+
+.upload-zone .upload-icon {
+    font-size: 3rem;
+    color: var(--accent);
+    margin-bottom: 12px;
+}
+
+.upload-zone h5 { color: var(--primary); font-weight: 600; }
+
+/* ==========================================
+   PREDICTION RESULT
+   ========================================== */
+
+.prediction-result {
+    display: none;
+    animation: fadeInUp 0.4s ease;
+}
+
+.prediction-result.show { display: block; }
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.top-prediction {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+}
+
+.top-prediction .prediction-label {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.top-prediction .prediction-confidence {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--accent);
+}
+
+.confidence-bar {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--border-color);
+    overflow: hidden;
+}
+
+.confidence-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--accent);
+    transition: width 0.5s ease;
+}
+
+/* ==========================================
+   DISEASE CARDS
+   ========================================== */
+
+.disease-card {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    transition: all 0.25s ease;
+    height: 100%;
+    background: var(--card-bg);
+}
+
+.disease-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent);
+}
+
+.disease-card .disease-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin: 0 auto 14px;
+}
+
+.disease-card h5 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.risk-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-top: 8px;
+}
+
+.risk-benign { background: rgba(13,215,154,0.15); color: #0aba84; }
+.risk-precancerous { background: rgba(243,156,18,0.15); color: #d68910; }
+.risk-cancerous { background: rgba(231,76,60,0.15); color: #c0392b; }
+.risk-healthy { background: rgba(52,152,219,0.15); color: #2980b9; }
+
+/* ==========================================
+   COMPARISON TABLE
+   ========================================== */
+
+.comparison-table th {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 12px 16px;
+}
+
+.comparison-table td {
+    padding: 10px 16px;
+    font-size: 0.88rem;
+    vertical-align: middle;
+}
+
+.comparison-table .improved {
+    color: var(--accent-dark);
+    font-weight: 700;
+}
+
+.comparison-table .worse {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+/* ==========================================
+   GRADCAM IMAGES
+   ========================================== */
+
+.gradcam-panel {
+    display: none;
+    animation: fadeInUp 0.4s ease;
+}
+
+.gradcam-panel.show { display: block; }
+
+.gradcam-img {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    max-width: 100%;
+    height: auto;
+}
+
+/* ==========================================
+   LOADING SPINNER
+   ========================================== */
+
+.loading-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(244, 247, 251, 0.85);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.loading-overlay.show {
+    display: flex;
+}
+
+.loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--border-color);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ==========================================
+   DISCLAIMER
+   ========================================== */
+
+.disclaimer {
+    background: rgba(243, 156, 18, 0.08);
+    border: 1px solid rgba(243, 156, 18, 0.25);
+    border-left: 4px solid var(--warning);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    font-size: 0.85rem;
+    color: #7d6608;
+}
+
+/* ==========================================
+   ABOUT SECTION
+   ========================================== */
+
+.tech-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin: 4px;
+    background: rgba(36,59,100,0.08);
+    color: var(--primary);
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    .sidebar.show {
+        transform: translateX(0);
+    }
+    .main-content {
+        margin-left: 0;
+        padding: 72px 16px 24px;
+    }
+}
+
+@media (min-width: 992px) {
+    .mobile-topbar { display: none !important; }
+}
+
+/* ==========================================
+   CHART CONTAINER
+   ========================================== */
+
+.chart-container {
+    position: relative;
+    width: 100%;
+    max-height: 400px;
+}
+
+/* ==========================================
+   SCROLLBAR
+   ========================================== */
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+
+/* ==========================================
+   BUTTONS
+   ========================================== */
+
+.btn-accent {
+    background: var(--accent);
+    color: var(--primary);
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 24px;
+    transition: all 0.2s;
+}
+
+.btn-accent:hover {
+    background: var(--accent-dark);
+    color: var(--primary);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(13,215,154,0.3);
+}
+
+.btn-primary-custom {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 24px;
+}
+
+.btn-primary-custom:hover {
+    background: var(--secondary);
+    color: #fff;
+}
+
+/* ==========================================
+   SECTION TITLES
+   ========================================== */
+
+.section-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--accent);
+    display: inline-block;
+}
+

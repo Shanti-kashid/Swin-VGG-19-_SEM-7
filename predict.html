@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+{% block title %}Image Prediction — {{ project_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-upload me-2"></i>Image Prediction</h1>
+    <p>Upload a skin lesion image for AI-powered classification</p>
+</div>
+
+<div class="row g-4">
+    <!-- Upload Section -->
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-cloud-arrow-up me-2"></i>Upload Image</div>
+            <div class="card-body">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+                    <h5>Drag & Drop Image Here</h5>
+                    <p class="text-muted mb-3">or click to browse files</p>
+                    <button class="btn btn-accent btn-sm" id="browseBtn">
+                        <i class="bi bi-folder2-open me-1"></i>Browse Files
+                    </button>
+                    <input type="file" id="imageInput" accept="image/*" multiple hidden>
+                </div>
+
+                <!-- Image Preview -->
+                <div id="previewArea" class="mt-3" style="display:none">
+                    <h6 class="fw-bold mb-2">Selected Image</h6>
+                    <img id="previewImg" src="" alt="Preview" class="img-fluid rounded shadow-sm" style="max-height:250px">
+                    <p class="text-muted mt-1 small" id="fileName"></p>
+                </div>
+
+                <div class="d-grid mt-3">
+                    <button class="btn btn-accent btn-lg" id="predictBtn" disabled>
+                        <i class="bi bi-cpu me-2"></i>Classify Image
+                    </button>
+                </div>
+
+                <div class="d-grid mt-2">
+                    <button class="btn btn-outline-secondary btn-sm" id="gradcamBtn" disabled>
+                        <i class="bi bi-eye me-1"></i>Generate Grad-CAM Explanation
+                    </button>
+                </div>
+
+                <div class="disclaimer mt-3">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    <strong>Important:</strong> This tool provides AI-based analysis for research purposes only.
+                    Model confidence does not equal medical certainty. Always consult a qualified dermatologist.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="col-lg-7">
+        <!-- Prediction Result -->
+        <div class="prediction-result" id="predictionResult">
+            <div class="card mb-3">
+                <div class="card-header"><i class="bi bi-clipboard-data me-2"></i>Prediction Result</div>
+                <div class="card-body">
+                    <div class="top-prediction mb-3" id="topPrediction">
+                        <small class="text-uppercase" style="opacity:0.7">Predicted Classification</small>
+                        <div class="prediction-label mt-1" id="predLabel">—</div>
+                        <div class="prediction-confidence mt-1" id="predConfidence">—%</div>
+                        <small style="opacity:0.6">Model Confidence</small>
+                    </div>
+
+                    <!-- Top 3 Predictions -->
+                    <h6 class="fw-bold mb-2">Top 3 Predictions</h6>
+                    <div id="top3Container"></div>
+
+                    <!-- All Class Probabilities -->
+                    <h6 class="fw-bold mt-3 mb-2">All Class Probabilities</h6>
+                    <div id="allProbsContainer"></div>
+
+                    <div class="chart-container mt-3" style="height:250px">
+                        <canvas id="probChart"></canvas>
+                    </div>
+
+                    <div class="text-end mt-3">
+                        <button class="btn btn-sm btn-outline-secondary" id="downloadReportBtn" style="display:none">
+                            <i class="bi bi-download me-1"></i>Download Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grad-CAM Panel -->
+        <div class="gradcam-panel" id="gradcamPanel">
+            <div class="card">
+                <div class="card-header"><i class="bi bi-eye me-2"></i>Grad-CAM Visual Explanation</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4 text-center">
+                            <h6 class="fw-bold mb-2">Original</h6>
+                            <img id="gcOriginal" class="gradcam-img" src="" alt="Original">
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <h6 class="fw-bold mb-2">Heatmap</h6>
+                            <img id="gcHeatmap" class="gradcam-img" src="" alt="Heatmap">
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <h6 class="fw-bold mb-2">Overlay</h6>
+                            <img id="gcOverlay" class="gradcam-img" src="" alt="Overlay">
+                        </div>
+                    </div>
+                    <div class="disclaimer mt-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Grad-CAM highlights regions the model considers relevant for its prediction.
+                        This is <strong>not</strong> a verified medical lesion segmentation.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Placeholder when no result yet -->
+        <div id="placeholderResult">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-arrow-left-circle" style="font-size:3rem;color:var(--accent);opacity:0.5"></i>
+                    <h5 class="text-muted mt-3">Upload an image to begin</h5>
+                    <p class="text-muted">The AI will analyze the skin lesion and provide classification results.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Multiple results -->
+        <div id="multiResultsContainer" style="display:none"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadZone = document.getElementById('uploadZone');
+    const imageInput = document.getElementById('imageInput');
+    const browseBtn = document.getElementById('browseBtn');
+    const previewArea = document.getElementById('previewArea');
+    const previewImg = document.getElementById('previewImg');
+    const fileNameEl = document.getElementById('fileName');
+    const predictBtn = document.getElementById('predictBtn');
+    const gradcamBtn = document.getElementById('gradcamBtn');
+    const resultDiv = document.getElementById('predictionResult');
+    const placeholderDiv = document.getElementById('placeholderResult');
+    const gradcamPanel = document.getElementById('gradcamPanel');
+    const multiContainer = document.getElementById('multiResultsContainer');
+
+    let selectedFiles = null;
+    let probChart = null;
+
+    // Upload zone events
+    uploadZone.addEventListener('click', function(e) {
+        if (e.target !== browseBtn && !browseBtn.contains(e.target)) {
+            imageInput.click();
+        }
+    });
+    browseBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        imageInput.click();
+    });
+
+    uploadZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadZone.classList.add('drag-over');
+    });
+    uploadZone.addEventListener('dragleave', function() {
+        uploadZone.classList.remove('drag-over');
+    });
+    uploadZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadZone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length > 0) {
+            handleFiles(e.dataTransfer.files);
+        }
+    });
+
+    imageInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            handleFiles(this.files);
+        }
+    });
+
+    function handleFiles(files) {
+        selectedFiles = files;
+        if (files.length === 1) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                previewArea.style.display = 'block';
+                fileNameEl.textContent = files[0].name + ' (' + (files[0].size / 1024).toFixed(1) + ' KB)';
+            };
+            reader.readAsDataURL(files[0]);
+        } else {
+            previewArea.style.display = 'block';
+            previewImg.src = '';
+            fileNameEl.textContent = files.length + ' files selected';
+        }
+        predictBtn.disabled = false;
+        gradcamBtn.disabled = false;
+        resultDiv.classList.remove('show');
+        gradcamPanel.classList.remove('show');
+    }
+
+    // Predict
+    predictBtn.addEventListener('click', function() {
+        if (!selectedFiles) return;
+        showLoading('Analyzing image...');
+
+        const formData = new FormData();
+        for (let i = 0; i < selectedFiles.length; i++) {
+            formData.append('images', selectedFiles[i]);
+        }
+
+        fetch('/api/predict', { method: 'POST', body: formData })
+            .then(r => r.json())
+            .then(data => {
+                hideLoading();
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                if (data.results && data.results.length === 1 && data.results[0].success) {
+                    showSingleResult(data.results[0]);
+                } else if (data.results && data.results.length > 1) {
+                    showMultiResults(data.results);
+                } else if (data.results && data.results.length === 1 && !data.results[0].success) {
+                    alert('Prediction failed: ' + data.results[0].error);
+                }
+            })
+            .catch(err => {
+                hideLoading();
+                alert('Request failed: ' + err.message);
+            });
+    });
+
+    function showSingleResult(r) {
+        placeholderDiv.style.display = 'none';
+        multiContainer.style.display = 'none';
+
+        document.getElementById('predLabel').textContent = r.predicted_full_name;
+        document.getElementById('predConfidence').textContent = r.confidence.toFixed(2) + '%';
+
+        // Top 3
+        const top3 = document.getElementById('top3Container');
+        top3.innerHTML = '';
+        r.top3.forEach((t, i) => {
+            const barColor = i === 0 ? 'var(--accent)' : i === 1 ? 'var(--secondary)' : 'var(--border-color)';
+            top3.innerHTML += `
+                <div class="d-flex align-items-center mb-2">
+                    <span class="fw-bold me-2" style="min-width:24px">#${i+1}</span>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small class="fw-medium">${t.full_name}</small>
+                            <small class="fw-bold">${t.probability.toFixed(2)}%</small>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="confidence-bar-fill" style="width:${t.probability}%;background:${barColor}"></div>
+                        </div>
+                    </div>
+                </div>`;
+        });
+
+        // All probs
+        const allProbs = document.getElementById('allProbsContainer');
+        allProbs.innerHTML = '';
+        const sorted = Object.entries(r.all_probabilities).sort((a,b) => b[1]-a[1]);
+        sorted.forEach(([cls, prob]) => {
+            allProbs.innerHTML += `
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <small>${cls}</small>
+                    <div class="d-flex align-items-center" style="width:65%">
+                        <div class="confidence-bar flex-grow-1 me-2">
+                            <div class="confidence-bar-fill" style="width:${prob}%"></div>
+                        </div>
+                        <small class="fw-bold" style="min-width:50px;text-align:right">${prob.toFixed(2)}%</small>
+                    </div>
+                </div>`;
+        });
+
+        // Chart
+        const labels = sorted.map(x => x[0]);
+        const values = sorted.map(x => x[1]);
+        if (probChart) probChart.destroy();
+        probChart = createBarChart('probChart', labels, [{
+            label: 'Probability (%)',
+            data: values,
+            backgroundColor: labels.map((l, i) => i === 0 ? '#0DD79A' : '#3D5184'),
+            borderRadius: 4
+        }]);
+
+        document.getElementById('downloadReportBtn').style.display = 'inline-block';
+        resultDiv.classList.add('show');
+    }
+
+    function showMultiResults(results) {
+        placeholderDiv.style.display = 'none';
+        resultDiv.classList.remove('show');
+        multiContainer.style.display = 'block';
+        multiContainer.innerHTML = '<h5 class="fw-bold mb-3">Results (' + results.length + ' images)</h5>';
+
+        results.forEach((r, i) => {
+            if (r.success) {
+                multiContainer.innerHTML += `
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center gap-3">
+                                ${r.thumbnail_b64 ? '<img src="data:image/jpeg;base64,' + r.thumbnail_b64 + '" class="rounded" style="width:80px;height:80px;object-fit:cover">' : ''}
+                                <div class="flex-grow-1">
+                                    <h6 class="fw-bold mb-1">${r.filename}</h6>
+                                    <span class="badge bg-primary">${r.predicted_full_name}</span>
+                                    <span class="badge bg-success">${r.confidence.toFixed(2)}% Confidence</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+            } else {
+                multiContainer.innerHTML += `
+                    <div class="card mb-3 border-danger">
+                        <div class="card-body">
+                            <h6 class="text-danger">${r.filename || 'Unknown'}</h6>
+                            <p class="text-muted mb-0">${r.error}</p>
+                        </div>
+                    </div>`;
+            }
+        });
+    }
+
+    // Download report
+    document.getElementById('downloadReportBtn').addEventListener('click', function() {
+        const label = document.getElementById('predLabel').textContent;
+        const conf = document.getElementById('predConfidence').textContent;
+        const report = `Swin Transformer Skin Disease Classification Report\n${'='.repeat(50)}\n\nPredicted Class: ${label}\nConfidence: ${conf}\nModel: Swin Transformer Tiny\nDate: ${new Date().toLocaleString()}\n\nDISCLAIMER: This is an AI-based analysis for research purposes only.\nIt does NOT constitute a medical diagnosis.\nAlways consult a qualified dermatologist.\n`;
+        const blob = new Blob([report], {type: 'text/plain'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'prediction_report.txt';
+        a.click();
+    });
+
+    // Grad-CAM
+    gradcamBtn.addEventListener('click', function() {
+        if (!selectedFiles || selectedFiles.length === 0) return;
+        showLoading('Generating Grad-CAM...');
+
+        const formData = new FormData();
+        formData.append('image', selectedFiles[0]);
+
+        fetch('/api/gradcam', { method: 'POST', body: formData })
+            .then(r => r.json())
+            .then(data => {
+                hideLoading();
+                if (data.error) {
+                    alert('Grad-CAM Error: ' + data.error);
+                    return;
+                }
+                document.getElementById('gcOriginal').src = 'data:image/png;base64,' + data.original_b64;
+                document.getElementById('gcHeatmap').src = 'data:image/png;base64,' + data.heatmap_b64;
+                document.getElementById('gcOverlay').src = 'data:image/png;base64,' + data.overlay_b64;
+                gradcamPanel.classList.add('show');
+            })
+            .catch(err => {
+                hideLoading();
+                alert('Grad-CAM failed: ' + err.message);
+            });
+    });
+});
+</script>
+{% endblock %}
+

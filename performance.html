@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Model Performance — {{ project_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-graph-up me-2"></i>Model Performance</h1>
+    <p>Detailed evaluation metrics, confusion matrices, and training curves</p>
+</div>
+
+<!-- Overall Metrics Cards -->
+{% if metrics %}
+<div class="row g-3 mb-4">
+    {% set m = metrics %}
+    <div class="col-6 col-md-2">
+        <div class="metric-card">
+            <div class="metric-value">{{ "%.2f"|format(m.accuracy * 100) }}%</div>
+            <div class="metric-label">Accuracy</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="metric-card">
+            <div class="metric-value">{{ "%.2f"|format(m.macro_precision * 100) }}%</div>
+            <div class="metric-label">Macro Precision</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="metric-card">
+            <div class="metric-value">{{ "%.2f"|format(m.macro_recall * 100) }}%</div>
+            <div class="metric-label">Macro Recall</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="metric-card">
+            <div class="metric-value">{{ "%.2f"|format(m.macro_f1 * 100) }}%</div>
+            <div class="metric-label">Macro F1</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="metric-card">
+            {% if m.weighted_f1 is defined %}
+            <div class="metric-value">{{ "%.2f"|format(m.weighted_f1 * 100) }}%</div>
+            {% else %}
+            <div class="metric-value">—</div>
+            {% endif %}
+            <div class="metric-label">Weighted F1</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="metric-card">
+            <div class="metric-value">{{ m.test_images if m.test_images is defined else '1655' }}</div>
+            <div class="metric-label">Test Images</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Model Comparison -->
+{% if improved_metrics %}
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-arrow-left-right me-2"></i>Baseline vs. Improved Model Comparison</div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table comparison-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Baseline Model</th>
+                        <th>Improved Model</th>
+                        <th>Change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set pairs = [
+                        ('Accuracy', metrics.accuracy, improved_metrics.accuracy),
+                        ('Macro Precision', metrics.macro_precision, improved_metrics.macro_precision),
+                        ('Macro Recall', metrics.macro_recall, improved_metrics.macro_recall),
+                        ('Macro F1', metrics.macro_f1, improved_metrics.macro_f1)
+                    ] %}
+                    {% for name, base_val, imp_val in pairs %}
+                    <tr>
+                        <td class="fw-medium">{{ name }}</td>
+                        <td>{{ "%.2f"|format(base_val * 100) }}%</td>
+                        <td>{{ "%.2f"|format(imp_val * 100) }}%</td>
+                        {% set diff = (imp_val - base_val) * 100 %}
+                        <td class="{{ 'improved' if diff > 0 else 'worse' if diff < 0 else '' }}">
+                            {{ "%+.2f"|format(diff) }}%
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Classification Report & Confusion Matrix -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-table me-2"></i>Per-Class Classification Report</div>
+            <div class="card-body">
+                {% if classification_report %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Class</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                                <th>Support</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cls in class_names %}
+                            {% if cls in classification_report %}
+                            {% set r = classification_report[cls] %}
+                            <tr>
+                                <td class="fw-medium">{{ cls }}</td>
+                                <td>{{ "%.2f"|format(r.precision * 100) }}%</td>
+                                <td>{{ "%.2f"|format(r.recall * 100) }}%</td>
+                                <td>{{ "%.2f"|format(r['f1-score'] * 100) }}%</td>
+                                <td>{{ r.support | int }}</td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No classification report available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-grid me-2"></i>Confusion Matrix</div>
+            <div class="card-body text-center">
+                {% if confusion_matrix %}
+                <canvas id="cmPerformanceCanvas" width="450" height="450" style="max-width:100%"></canvas>
+                {% else %}
+                <p class="text-muted">No confusion matrix data available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Per-Class Performance Chart -->
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-bar-chart me-2"></i>Per-Class Performance Metrics</div>
+    <div class="card-body">
+        <div class="chart-container" style="height:350px">
+            <canvas id="perClassChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Training Curves -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-graph-up-arrow me-2"></i>Training & Validation Accuracy</div>
+            <div class="card-body">
+                <div class="chart-container" style="height:300px">
+                    <canvas id="accChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-graph-down-arrow me-2"></i>Training & Validation Loss</div>
+            <div class="card-body">
+                <div class="chart-container" style="height:300px">
+                    <canvas id="lossChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-bullseye me-2"></i>Macro F1 Score Curve</div>
+    <div class="card-body">
+        <div class="chart-container" style="height:300px">
+            <canvas id="f1Chart"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Confusion Matrix
+    {% if confusion_matrix %}
+    drawConfusionMatrix('cmPerformanceCanvas',
+        {{ confusion_matrix.labels | tojson }},
+        {{ confusion_matrix.matrix | tojson }});
+    {% endif %}
+
+    // Per-Class Bar Chart
+    {% if classification_report %}
+    const cr = {{ classification_report | tojson }};
+    const classes = {{ class_names | tojson }};
+    const precisions = classes.map(c => cr[c] ? (cr[c].precision * 100) : 0);
+    const recalls = classes.map(c => cr[c] ? (cr[c].recall * 100) : 0);
+    const f1s = classes.map(c => cr[c] ? (cr[c]['f1-score'] * 100) : 0);
+
+    createBarChart('perClassChart', classes, [
+        { label: 'Precision', data: precisions, backgroundColor: '#3D5184', borderRadius: 3 },
+        { label: 'Recall', data: recalls, backgroundColor: '#0DD79A', borderRadius: 3 },
+        { label: 'F1-Score', data: f1s, backgroundColor: '#243B64', borderRadius: 3 }
+    ]);
+    {% endif %}
+
+    // Training Curves
+    {% if history_original %}
+    const hist = {{ history_original | tojson }};
+    const epochs = hist.map(h => 'Epoch ' + h.epoch);
+
+    createLineChart('accChart', epochs, [
+        { label: 'Train Accuracy', data: hist.map(h => h.train_accuracy * 100),
+          borderColor: '#243B64', backgroundColor: 'rgba(36,59,100,0.1)', fill: true, tension: 0.3 },
+        { label: 'Val Accuracy', data: hist.map(h => h.val_accuracy * 100),
+          borderColor: '#0DD79A', backgroundColor: 'rgba(13,215,154,0.1)', fill: true, tension: 0.3 }
+    ], { scales: { y: { title: { display: true, text: 'Accuracy (%)' } } } });
+
+    createLineChart('lossChart', epochs, [
+        { label: 'Train Loss', data: hist.map(h => h.train_loss),
+          borderColor: '#e74c3c', tension: 0.3 },
+        { label: 'Val Loss', data: hist.map(h => h.val_loss),
+          borderColor: '#f39c12', tension: 0.3 }
+    ], { scales: { y: { title: { display: true, text: 'Loss' } } } });
+
+    createLineChart('f1Chart', epochs, [
+        { label: 'Train Macro F1', data: hist.map(h => h.train_macro_f1),
+          borderColor: '#243B64', tension: 0.3 },
+        { label: 'Val Macro F1', data: hist.map(h => h.val_macro_f1),
+          borderColor: '#0DD79A', tension: 0.3 }
+    ], { scales: { y: { title: { display: true, text: 'Macro F1' } } } });
+    {% endif %}
+});
+</script>
+{% endblock %}
+

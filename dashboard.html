@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ project_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-speedometer2 me-2"></i>Dashboard</h1>
+    <p>Overview of the Swin Transformer Skin Disease Classification System</p>
+</div>
+
+<!-- Top Metric Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="metric-card">
+            <div class="metric-icon icon-primary mx-auto"><i class="bi bi-check-circle"></i></div>
+            <div class="metric-value">
+                {% if metrics and metrics.accuracy is defined %}
+                    {{ "%.2f"|format(metrics.accuracy * 100) }}%
+                {% else %}—{% endif %}
+            </div>
+            <div class="metric-label">Test Accuracy</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="metric-card">
+            <div class="metric-icon icon-accent mx-auto"><i class="bi bi-bullseye"></i></div>
+            <div class="metric-value">
+                {% if metrics and metrics.macro_f1 is defined %}
+                    {{ "%.2f"|format(metrics.macro_f1 * 100) }}%
+                {% else %}—{% endif %}
+            </div>
+            <div class="metric-label">Macro F1 Score</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="metric-card">
+            <div class="metric-icon icon-info mx-auto"><i class="bi bi-images"></i></div>
+            <div class="metric-value">
+                {% if stats and stats.total_images is defined %}
+                    {{ "{:,}".format(stats.total_images) }}
+                {% else %}—{% endif %}
+            </div>
+            <div class="metric-label">Total Images</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="metric-card">
+            <div class="metric-icon icon-warning mx-auto"><i class="bi bi-grid-3x3-gap"></i></div>
+            <div class="metric-value">{{ num_classes }}</div>
+            <div class="metric-label">Disease Classes</div>
+        </div>
+    </div>
+</div>
+
+<!-- Model Status & Recent Results -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-cpu me-2"></i>Model Status</div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr>
+                        <td class="text-muted fw-medium">Status</td>
+                        <td>
+                            {% if model_status and model_status.loaded %}
+                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Loaded</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Not Loaded</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-medium">Checkpoint</td>
+                        <td><code>{{ model_status.checkpoint if model_status and model_status.checkpoint else 'N/A' }}</code></td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-medium">Device</td>
+                        <td>{{ model_status.device if model_status else 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-medium">Architecture</td>
+                        <td>Swin Transformer Tiny</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-medium">Input Size</td>
+                        <td>224 × 224</td>
+                    </tr>
+                    <tr>
+                        <td class="text-muted fw-medium">Pretrained</td>
+                        <td>ImageNet-22k → ImageNet-1k</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-bar-chart-line me-2"></i>Test Set Evaluation Summary</div>
+            <div class="card-body">
+                {% if metrics %}
+                <div class="row g-3">
+                    <div class="col-6 col-sm-4">
+                        <div class="text-center p-2 rounded" style="background:rgba(13,215,154,0.06)">
+                            <div class="fw-bold text-primary fs-5">{{ "%.2f"|format(metrics.accuracy * 100) }}%</div>
+                            <small class="text-muted">Accuracy</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <div class="text-center p-2 rounded" style="background:rgba(36,59,100,0.05)">
+                            <div class="fw-bold text-primary fs-5">{{ "%.2f"|format(metrics.macro_precision * 100) }}%</div>
+                            <small class="text-muted">Macro Precision</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <div class="text-center p-2 rounded" style="background:rgba(52,152,219,0.06)">
+                            <div class="fw-bold text-primary fs-5">{{ "%.2f"|format(metrics.macro_recall * 100) }}%</div>
+                            <small class="text-muted">Macro Recall</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <div class="text-center p-2 rounded" style="background:rgba(13,215,154,0.06)">
+                            <div class="fw-bold text-primary fs-5">{{ "%.2f"|format(metrics.macro_f1 * 100) }}%</div>
+                            <small class="text-muted">Macro F1</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <div class="text-center p-2 rounded" style="background:rgba(243,156,18,0.06)">
+                            {% if metrics.weighted_f1 is defined %}
+                            <div class="fw-bold text-primary fs-5">{{ "%.2f"|format(metrics.weighted_f1 * 100) }}%</div>
+                            {% else %}
+                            <div class="fw-bold text-primary fs-5">—</div>
+                            {% endif %}
+                            <small class="text-muted">Weighted F1</small>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-4">
+                        <div class="text-center p-2 rounded" style="background:rgba(231,76,60,0.06)">
+                            <div class="fw-bold text-primary fs-5">{{ metrics.test_images if metrics.test_images is defined else '1655' }}</div>
+                            <small class="text-muted">Test Images</small>
+                        </div>
+                    </div>
+                </div>
+
+                {% if improved_metrics %}
+                <hr>
+                <h6 class="fw-bold text-success mb-2"><i class="bi bi-arrow-up-circle me-1"></i>Improved Model</h6>
+                <div class="row g-2">
+                    <div class="col-4">
+                        <div class="text-center"><span class="fw-bold">{{ "%.2f"|format(improved_metrics.accuracy * 100) }}%</span><br><small class="text-muted">Accuracy</small></div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center"><span class="fw-bold">{{ "%.2f"|format(improved_metrics.macro_f1 * 100) }}%</span><br><small class="text-muted">Macro F1</small></div>
+                    </div>
+                    <div class="col-4">
+                        <div class="text-center"><span class="fw-bold">{{ "%.2f"|format(improved_metrics.macro_recall * 100) }}%</span><br><small class="text-muted">Recall</small></div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% else %}
+                <p class="text-muted">No evaluation data available. Run evaluation first.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Class Distribution & Confusion Matrix -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-pie-chart me-2"></i>Training Set Class Distribution</div>
+            <div class="card-body">
+                <div class="chart-container" style="height:320px">
+                    <canvas id="classDistChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><i class="bi bi-grid me-2"></i>Confusion Matrix Preview</div>
+            <div class="card-body text-center">
+                {% if confusion_matrix %}
+                <canvas id="cmCanvas" width="480" height="480" style="max-width:100%"></canvas>
+                {% else %}
+                <p class="text-muted">No confusion matrix data available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="disclaimer">
+    <i class="bi bi-exclamation-triangle me-1"></i>
+    <strong>Research Use Only.</strong> This AI system is designed for educational and research purposes.
+    It does not replace professional medical diagnosis. Always consult a qualified dermatologist for skin concerns.
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Class distribution chart
+    {% if stats and stats.train is defined %}
+    const trainDist = {{ stats.train.class_distribution | tojson }};
+    const labels = Object.keys(trainDist);
+    const values = Object.values(trainDist);
+    createDoughnutChart('classDistChart', labels, values);
+    {% endif %}
+
+    // Confusion matrix
+    {% if confusion_matrix %}
+    const cmLabels = {{ confusion_matrix.labels | tojson }};
+    const cmMatrix = {{ confusion_matrix.matrix | tojson }};
+    drawConfusionMatrix('cmCanvas', cmLabels, cmMatrix);
+    {% endif %}
+});
+</script>
+{% endblock %}
+
